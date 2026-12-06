@@ -416,12 +416,15 @@ class InMemoryStore(BaseStore):
                 self._data[namespace].pop(key, None)
                 self._vectors[namespace].pop(key, None)
             else:
-                self._data[namespace][key] = Item(
+                items = self._data[namespace]
+                existing = items.get(key)
+                now = datetime.now(UTC)
+                items[key] = Item(
                     value=dict(op.value),
                     key=key,
                     namespace=namespace,
-                    created_at=datetime.now(UTC),
-                    updated_at=datetime.now(UTC),
+                    created_at=existing.created_at if existing is not None else now,
+                    updated_at=now,
                 )
 
     def _extract_texts(
